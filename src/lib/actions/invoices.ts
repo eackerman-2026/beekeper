@@ -29,7 +29,7 @@ export async function createInvoiceAction(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = invoiceSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -45,7 +45,7 @@ export async function createInvoiceAction(formData: FormData) {
 
   const validatedItems = lineItems.map((li) => {
     const res = lineItemSchema.safeParse(li);
-    if (!res.success) throw new Error(res.error.errors[0].message);
+    if (!res.success) throw new Error(res.error.issues[0].message);
     return res.data;
   });
 
@@ -62,11 +62,11 @@ export async function createInvoiceAction(formData: FormData) {
       project_id: parsed.data.project_id || null,
       invoice_number: parsed.data.invoice_number,
       issue_date: parsed.data.issue_date,
-      due_date: parsed.data.due_date || null,
+      due_date: parsed.data.due_date || parsed.data.issue_date,
       currency: parsed.data.currency,
       notes: parsed.data.notes || null,
       subtotal_cents,
-      tax_cents: 0,
+      tax_amount_cents: 0,
       total_cents: subtotal_cents,
       status: "draft",
     })
@@ -110,7 +110,7 @@ export async function updateInvoiceAction(id: string, formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = invoiceSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -124,7 +124,7 @@ export async function updateInvoiceAction(id: string, formData: FormData) {
 
   const validatedItems = lineItems.map((li) => {
     const res = lineItemSchema.safeParse(li);
-    if (!res.success) throw new Error(res.error.errors[0].message);
+    if (!res.success) throw new Error(res.error.issues[0].message);
     return res.data;
   });
 
@@ -140,7 +140,7 @@ export async function updateInvoiceAction(id: string, formData: FormData) {
       project_id: parsed.data.project_id || null,
       invoice_number: parsed.data.invoice_number,
       issue_date: parsed.data.issue_date,
-      due_date: parsed.data.due_date || null,
+      due_date: parsed.data.due_date || parsed.data.issue_date,
       currency: parsed.data.currency,
       notes: parsed.data.notes || null,
       subtotal_cents,
@@ -206,7 +206,7 @@ export async function markInvoicePaidAction(id: string) {
     amount_cents: invoice.total_cents,
     currency: invoice.currency,
     payment_date: new Date().toISOString().split("T")[0],
-    payment_method: "manual",
+    method: "manual",
   });
 
   revalidatePath(`/dashboard/invoices/${id}`);

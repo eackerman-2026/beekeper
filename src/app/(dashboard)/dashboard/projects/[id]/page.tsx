@@ -16,6 +16,9 @@ import {
 import { formatCurrency } from "@/lib/utils/currency";
 import { Pencil, Archive, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import type { Project, Client } from "@/types/database.types";
+
+type ProjectWithClient = Project & { clients: Pick<Client, "id" | "name"> | null };
 
 export const metadata: Metadata = { title: "Project" };
 
@@ -31,6 +34,7 @@ export default async function ProjectDetailPage({
     .from("projects")
     .select("*, clients(id, name)")
     .eq("id", id)
+    .returns<ProjectWithClient[]>()
     .single();
 
   if (!project) notFound();
@@ -38,9 +42,9 @@ export default async function ProjectDetailPage({
   const [{ data: timeEntries }, { data: invoices }] = await Promise.all([
     supabase
       .from("time_entries")
-      .select("id, description, duration_minutes, status, hourly_rate_cents, currency, entry_date")
+      .select("id, description, hours_decimal, status, rate_cents, rate_currency, date")
       .eq("project_id", id)
-      .order("entry_date", { ascending: false })
+      .order("date", { ascending: false })
       .limit(10),
     supabase
       .from("invoices")
@@ -50,7 +54,7 @@ export default async function ProjectDetailPage({
       .limit(5),
   ]);
 
-  const totalMinutes = (timeEntries ?? []).reduce((s, e) => s + (e.duration_minutes ?? 0), 0);
+  const totalHours = (timeEntries ?? []).reduce((s, e) => s + e.hours_decimal, 0);
   const isArchived = !!project.deleted_at;
 
   const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -71,19 +75,16 @@ export default async function ProjectDetailPage({
             <Badge variant="outline" className="capitalize">{project.status.replace("_", " ")}</Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            {/* @ts-expect-error supabase join */}
             Client: <Link href={`/dashboard/clients/${project.clients?.id}`} className="hover:underline">{project.clients?.name ?? "—"}</Link>
           </p>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/dashboard/projects/${id}/edit`}>
+          <Button variant="outline" size="sm" render={<Link href={`/dashboard/projects/${id}/edit`} />}>
               <Pencil className="h-4 w-4 mr-1" />
               Edit
-            </Link>
           </Button>
           {!isArchived && (
-            <form action={archiveProjectAction.bind(null, id)}>
+            <form action={async () => { "use server"; await archiveProjectAction(id); }}>
               <Button variant="outline" size="sm" type="submit">
                 <Archive className="h-4 w-4 mr-1" />
                 Archive
@@ -119,16 +120,16 @@ export default async function ProjectDetailPage({
           <CardContent className="pt-6">
             <p className="text-xs text-muted-foreground uppercase tracking-wide">Logged Time</p>
             <p className="text-2xl font-semibold mt-1">
-              {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
+              {totalHours.toFixed(1)}h
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {project.notes && (
+      {project.description && (
         <Card>
           <CardHeader><CardTitle className="text-base">Notes</CardTitle></CardHeader>
-          <CardContent className="text-sm whitespace-pre-wrap">{project.notes}</CardContent>
+          <CardContent className="text-sm whitespace-pre-wrap">{project.description}</CardContent>
         </Card>
       )}
 
@@ -136,11 +137,9 @@ export default async function ProjectDetailPage({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-medium">Recent Time Entries</h2>
-          <Button size="sm" asChild>
-            <Link href={`/dashboard/time/new?project_id=${id}`}>
+          <Button size="sm" render={<Link href={`/dashboard/time/new?project_id=${id}`} />}>
               <Plus className="h-4 w-4 mr-1" />
               Log Time
-            </Link>
           </Button>
         </div>
         <div className="rounded-md border overflow-x-auto">
@@ -158,11 +157,11 @@ export default async function ProjectDetailPage({
                 timeEntries.map((e) => (
                   <TableRow key={e.id}>
                     <TableCell className="text-muted-foreground text-sm">
-                      {new Date(e.entry_date).toLocaleDateString()}
+                      {new Date(e.date).toLocaleDateString()}
                     </TableCell>
                     <TableCell>{e.description ?? "—"}</TableCell>
                     <TableCell>
-                      {Math.floor((e.duration_minutes ?? 0) / 60)}h {(e.duration_minutes ?? 0) % 60}m
+                      {e.hours_decimal.toFixed(1)}h
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">{e.status}</Badge>

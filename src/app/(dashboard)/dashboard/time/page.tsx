@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Time Tracking" };
 const statusVariant: Record<string, "default" | "secondary" | "outline"> = {
   unbilled: "outline",
   invoiced: "default",
-  non_billable: "secondary",
+  "non-billable": "secondary",
 };
 
 export default async function TimePage({
@@ -33,8 +33,8 @@ export default async function TimePage({
 
   let query = supabase
     .from("time_entries")
-    .select("id, description, duration_minutes, status, hourly_rate_cents, currency, entry_date, projects(id, name)")
-    .order("entry_date", { ascending: false });
+    .select("id, description, hours_decimal, status, rate_cents, rate_currency, date, projects(id, name)")
+    .order("date", { ascending: false });
 
   if (q) query = query.ilike("description", `%${q}%`);
   if (project_id) query = query.eq("project_id", project_id);
@@ -49,7 +49,7 @@ export default async function TimePage({
       .order("name"),
   ]);
 
-  const totalMinutes = (entries ?? []).reduce((s, e) => s + (e.duration_minutes ?? 0), 0);
+  const totalHours = (entries ?? []).reduce((s, e) => s + e.hours_decimal, 0);
 
   return (
     <div className="space-y-6">
@@ -58,15 +58,13 @@ export default async function TimePage({
           <h1 className="text-2xl font-semibold">Time Tracking</h1>
           {entries && entries.length > 0 && (
             <p className="text-sm text-muted-foreground mt-0.5">
-              {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m shown
+              {totalHours.toFixed(1)}h shown
             </p>
           )}
         </div>
-        <Button asChild>
-          <Link href="/dashboard/time/new">
+        <Button render={<Link href="/dashboard/time/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             Log Time
-          </Link>
         </Button>
       </div>
 
@@ -113,39 +111,35 @@ export default async function TimePage({
               entries.map((e) => (
                 <TableRow key={e.id}>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {new Date(e.entry_date).toLocaleDateString()}
+                    {new Date(e.date).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-sm">
-                    {/* @ts-expect-error join */}
                     {e.projects ? (
                       <Link href={`/dashboard/projects/${e.projects.id}`} className="hover:underline">
-                        {/* @ts-expect-error join */}
                         {e.projects.name}
                       </Link>
                     ) : "—"}
                   </TableCell>
                   <TableCell className="text-sm max-w-xs truncate">{e.description ?? "—"}</TableCell>
                   <TableCell className="text-sm whitespace-nowrap">
-                    {Math.floor((e.duration_minutes ?? 0) / 60)}h {(e.duration_minutes ?? 0) % 60}m
+                    {e.hours_decimal.toFixed(1)}h
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {e.hourly_rate_cents
-                      ? `${formatCurrency(e.hourly_rate_cents, e.currency)}/hr`
+                    {e.rate_cents
+                      ? `${formatCurrency(e.rate_cents, e.rate_currency)}/hr`
                       : "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[e.status] ?? "outline"} className="capitalize text-xs">
-                      {e.status.replace("_", " ")}
+                      {e.status.replace("-", " ")}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" asChild>
-                        <Link href={`/dashboard/time/${e.id}/edit`}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" render={<Link href={`/dashboard/time/${e.id}/edit`} />}>
                           <Pencil className="h-3.5 w-3.5" />
-                        </Link>
                       </Button>
-                      <form action={deleteTimeEntryAction.bind(null, e.id)}>
+                      <form action={async () => { "use server"; await deleteTimeEntryAction(e.id); }}>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" type="submit">
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>

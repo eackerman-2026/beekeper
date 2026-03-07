@@ -49,11 +49,9 @@ export default async function ClientsPage({
             Manage your clients and contacts.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/dashboard/clients/new">
+        <Button render={<Link href="/dashboard/clients/new" />}>
             <Plus className="h-4 w-4 mr-2" />
             New Client
-          </Link>
         </Button>
       </div>
 

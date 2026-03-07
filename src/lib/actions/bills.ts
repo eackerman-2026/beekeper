@@ -8,32 +8,30 @@ import { toCents } from "@/lib/utils/currency";
 const billSchema = z.object({
   category_id: z.string().uuid("Select a category"),
   description: z.string().min(1, "Description required"),
-  vendor: z.string().optional(),
-  bill_date: z.string().min(1, "Date required"),
+  vendor_name: z.string().optional(),
+  issue_date: z.string().min(1, "Date required"),
   due_date: z.string().optional().or(z.literal("")),
   amount: z.string().min(1, "Amount required"),
   currency: z.string().length(3).default("USD"),
-  notes: z.string().optional(),
-  project_id: z.string().uuid().optional().or(z.literal("")),
 });
 
 export async function createBillAction(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = billSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.errors[0].message };
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
   const { amount, ...rest } = parsed.data;
-  const amount_cents = toCents(parseFloat(amount));
+  const total_cents = toCents(parseFloat(amount));
 
   const { error } = await supabase.from("bills").insert({
     ...rest,
     user_id: user.id,
-    amount_cents,
-    project_id: rest.project_id || null,
+    total_cents,
+    vendor_name: rest.vendor_name || "",
     due_date: rest.due_date || null,
     status: "unpaid",
   });
@@ -45,18 +43,18 @@ export async function createBillAction(formData: FormData) {
 export async function updateBillAction(id: string, formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = billSchema.safeParse(raw);
-  if (!parsed.success) return { error: parsed.error.errors[0].message };
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
   const { amount, ...rest } = parsed.data;
-  const amount_cents = toCents(parseFloat(amount));
+  const total_cents = toCents(parseFloat(amount));
 
   const { error } = await supabase
     .from("bills")
     .update({
       ...rest,
-      amount_cents,
-      project_id: rest.project_id || null,
+      total_cents,
+      vendor_name: rest.vendor_name || "",
       due_date: rest.due_date || null,
     })
     .eq("id", id);
@@ -70,7 +68,7 @@ export async function markBillPaidAction(id: string) {
   const supabase = await createClient();
   const { data: bill } = await supabase
     .from("bills")
-    .select("amount_cents, currency")
+    .select("total_cents, currency")
     .eq("id", id)
     .single();
 
@@ -87,10 +85,10 @@ export async function markBillPaidAction(id: string) {
   await supabase.from("payments").insert({
     user_id: user!.id,
     bill_id: id,
-    amount_cents: bill.amount_cents,
+    amount_cents: bill.total_cents,
     currency: bill.currency,
     payment_date: new Date().toISOString().split("T")[0],
-    payment_method: "manual",
+    method: "manual",
   });
 
   revalidatePath("/dashboard/bills");

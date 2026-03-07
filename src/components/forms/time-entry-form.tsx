@@ -27,12 +27,12 @@ import type { TimeEntry, Project } from "@/types/database.types";
 const schema = z.object({
   project_id: z.string().uuid("Select a project"),
   description: z.string().optional(),
-  entry_date: z.string().min(1, "Date is required"),
+  date: z.string().min(1, "Date is required"),
   hours: z.string().min(1, "Hours required"),
   minutes: z.string(),
   hourly_rate: z.string().optional(),
-  currency: z.string().length(3),
-  status: z.enum(["unbilled", "non_billable"]),
+  rate_currency: z.string().length(3),
+  status: z.enum(["unbilled", "non-billable"]),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -50,20 +50,21 @@ export default function TimeEntryForm({
   defaultProjectId,
   onSubmit,
 }: TimeEntryFormProps) {
-  const durationHours = entry ? Math.floor((entry.duration_minutes ?? 0) / 60) : 0;
-  const durationMins = entry ? (entry.duration_minutes ?? 0) % 60 : 0;
+  const durationHours = entry ? Math.floor(entry.hours_decimal) : 0;
+  const durationMins = entry ? Math.round((entry.hours_decimal % 1) * 60) : 0;
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const form = useForm<FormValues, unknown, FormValues>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any,
     defaultValues: {
       project_id: entry?.project_id ?? defaultProjectId ?? "",
       description: entry?.description ?? "",
-      entry_date: entry?.entry_date ?? new Date().toISOString().split("T")[0],
+      date: entry?.date ?? new Date().toISOString().split("T")[0],
       hours: entry ? String(durationHours) : "",
       minutes: entry ? String(durationMins) : "0",
-      hourly_rate: entry?.hourly_rate_cents ? String(fromCents(entry.hourly_rate_cents)) : "",
-      currency: entry?.currency ?? "USD",
-      status: (entry?.status as "unbilled" | "non_billable") ?? "unbilled",
+      hourly_rate: entry?.rate_cents ? String(fromCents(entry.rate_cents)) : "",
+      rate_currency: entry?.rate_currency ?? "USD",
+      status: (entry?.status as "unbilled" | "non-billable") ?? "unbilled",
     },
   });
 
@@ -74,19 +75,19 @@ export default function TimeEntryForm({
     const proj = projects.find((p) => p.id === pid);
     if (proj?.hourly_rate_cents) {
       form.setValue("hourly_rate", String(fromCents(proj.hourly_rate_cents)));
-      form.setValue("currency", proj.rate_currency);
+      form.setValue("rate_currency", proj.rate_currency);
     }
   }
 
   function handleSubmit(values: FormValues) {
     const hours = parseInt(values.hours || "0", 10);
     const mins = parseInt(values.minutes || "0", 10);
-    const duration_minutes = String(hours * 60 + mins);
+    const hours_decimal = String(hours + mins / 60);
     const out: Record<string, string> = {
       project_id: values.project_id,
-      entry_date: values.entry_date,
-      duration_minutes,
-      currency: values.currency,
+      date: values.date,
+      hours_decimal,
+      rate_currency: values.rate_currency,
       status: values.status,
     };
     if (values.description) out.description = values.description;
@@ -104,8 +105,8 @@ export default function TimeEntryForm({
             <FormItem>
               <FormLabel>Project</FormLabel>
               <Select
-                onValueChange={(v) => { field.onChange(v); handleProjectChange(v); }}
-                defaultValue={field.value}
+                onValueChange={(v) => { if (v != null) { field.onChange(v); handleProjectChange(v); } }}
+                defaultValue={field.value ?? ""}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -125,7 +126,7 @@ export default function TimeEntryForm({
 
         <FormField
           control={form.control}
-          name="entry_date"
+          name="date"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Date</FormLabel>
@@ -196,7 +197,7 @@ export default function TimeEntryForm({
           />
           <FormField
             control={form.control}
-            name="currency"
+            name="rate_currency"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Currency</FormLabel>
@@ -232,7 +233,7 @@ export default function TimeEntryForm({
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="unbilled">Billable</SelectItem>
-                  <SelectItem value="non_billable">Non-billable</SelectItem>
+                  <SelectItem value="non-billable">Non-billable</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />

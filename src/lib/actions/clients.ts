@@ -21,7 +21,7 @@ export async function createClientAction(formData: FormData) {
 
   const parsed = clientSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const { error } = await supabase.from("clients").insert({
@@ -47,7 +47,7 @@ export async function updateClientAction(id: string, formData: FormData) {
 
   const parsed = clientSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const { error } = await supabase

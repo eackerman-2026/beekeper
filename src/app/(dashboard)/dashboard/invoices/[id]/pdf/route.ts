@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, fromCents } from "@/lib/utils/currency";
+import type { Invoice, Client, InvoiceLineItem } from "@/types/database.types";
+
+type InvoiceWithDetails = Invoice & {
+  clients: Pick<Client, "name" | "email" | "address"> | null;
+  invoice_line_items: InvoiceLineItem[];
+};
 
 export async function GET(
   _request: Request,
@@ -13,23 +19,15 @@ export async function GET(
     .from("invoices")
     .select("*, clients(name, email, address), invoice_line_items(*)")
     .eq("id", id)
+    .returns<InvoiceWithDetails[]>()
     .single();
 
   if (!invoice) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  // @ts-expect-error join
-  const client = invoice.clients ?? {};
-  // @ts-expect-error join
-  const lineItems: Array<{
-    id: string;
-    description: string;
-    quantity: number;
-    unit_price_cents: number;
-    amount_cents: number;
-    sort_order: number;
-  }> = invoice.invoice_line_items ?? [];
+  const client = invoice.clients ?? {} as Partial<Pick<Client, "name" | "email" | "address">>;
+  const lineItems = invoice.invoice_line_items ?? [];
 
   const sortedItems = lineItems.sort((a, b) => a.sort_order - b.sort_order);
 
@@ -104,7 +102,7 @@ export async function GET(
       <td style="color:#6b7280">Subtotal</td>
       <td style="text-align:right">${formatCurrency(invoice.subtotal_cents, invoice.currency)}</td>
     </tr>
-    ${invoice.tax_cents > 0 ? `<tr class="total-row"><td style="color:#6b7280">Tax</td><td style="text-align:right">${formatCurrency(invoice.tax_cents, invoice.currency)}</td></tr>` : ""}
+    ${invoice.tax_amount_cents > 0 ? `<tr class="total-row"><td style="color:#6b7280">Tax</td><td style="text-align:right">${formatCurrency(invoice.tax_amount_cents, invoice.currency)}</td></tr>` : ""}
     <tr class="grand-total">
       <td>Total</td>
       <td style="text-align:right">${formatCurrency(invoice.total_cents, invoice.currency)}</td>

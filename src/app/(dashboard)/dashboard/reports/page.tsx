@@ -35,9 +35,9 @@ export default async function ReportsPage() {
       .in("status", ["paid"]),
     supabase
       .from("bills")
-      .select("bill_date, amount_cents, currency")
-      .gte("bill_date", start)
-      .lte("bill_date", end)
+      .select("issue_date, total_cents, currency")
+      .gte("issue_date", start)
+      .lte("issue_date", end)
       .is("deleted_at", null),
     supabase
       .from("invoices")
@@ -65,9 +65,9 @@ export default async function ReportsPage() {
   });
 
   (bills ?? []).forEach((bill) => {
-    const key = bill.bill_date.substring(0, 7);
+    const key = bill.issue_date.substring(0, 7);
     if (monthlyData[key]) {
-      monthlyData[key].expenses += bill.amount_cents;
+      monthlyData[key].expenses += bill.total_cents;
     }
   });
 

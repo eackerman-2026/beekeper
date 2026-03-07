@@ -5,29 +5,26 @@ import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import BillForm from "@/components/forms/bill-form";
 import { updateBillAction } from "@/lib/actions/bills";
-import type { Bill, ExpenseCategory, Project } from "@/types/database.types";
+import type { Bill, ExpenseCategory } from "@/types/database.types";
 import { toast } from "sonner";
 
 export default function EditBillPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const [bill, setBill] = useState<Bill | null>(null);
-  const [categories, setCategories] = useState<Pick<ExpenseCategory, "id" | "name" | "is_tax_deductible">[]>([]);
-  const [projects, setProjects] = useState<Pick<Project, "id" | "name">[]>([]);
+  const [categories, setCategories] = useState<Pick<ExpenseCategory, "id" | "name">[]>([]);
   const [loading, setLoading] = useState(true);
   const [, startTransition] = useTransition();
 
   useEffect(() => {
     params.then(async ({ id }) => {
       const supabase = createClient();
-      const [{ data: b }, { data: cats }, { data: projs }] = await Promise.all([
-        supabase.from("bills").select("*").eq("id", id).single(),
-        supabase.from("expense_categories").select("id, name, is_tax_deductible").order("name"),
-        supabase.from("projects").select("id, name").eq("status", "active").is("deleted_at", null).order("name"),
+      const [{ data: b }, { data: cats }] = await Promise.all([
+        supabase.from("bills").select("*").eq("id", id).returns<Bill[]>().single(),
+        supabase.from("expense_categories").select("id, name").order("name"),
       ]);
       if (!b) router.replace("/dashboard/bills");
       else setBill(b);
       setCategories(cats ?? []);
-      setProjects(projs ?? []);
       setLoading(false);
     });
   }, [params, router]);
@@ -53,7 +50,7 @@ export default function EditBillPage({ params }: { params: Promise<{ id: string 
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-semibold">Edit Expense</h1>
-      <BillForm bill={bill} categories={categories} projects={projects} onSubmit={handleSubmit} />
+      <BillForm bill={bill} categories={categories} onSubmit={handleSubmit} />
     </div>
   );
 }

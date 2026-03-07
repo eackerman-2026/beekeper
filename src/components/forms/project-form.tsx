@@ -27,11 +27,11 @@ import type { Project, Client } from "@/types/database.types";
 const schema = z.object({
   name: z.string().min(1, "Name is required"),
   client_id: z.string().uuid("Select a client"),
-  status: z.enum(["active", "completed", "on_hold", "cancelled"]),
+  status: z.enum(["active", "completed", "archived"]),
   hourly_rate: z.string().optional(),
   rate_currency: z.string().length(3),
   budget: z.string().optional(),
-  notes: z.string().optional(),
+  description: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -53,7 +53,7 @@ export default function ProjectForm({ project, clients, defaultClientId, onSubmi
       hourly_rate: project?.hourly_rate_cents ? String(fromCents(project.hourly_rate_cents)) : "",
       rate_currency: project?.rate_currency ?? "USD",
       budget: project?.budget_cents ? String(fromCents(project.budget_cents)) : "",
-      notes: project?.notes ?? "",
+      description: project?.description ?? "",
     },
   });
 
@@ -122,8 +122,7 @@ export default function ProjectForm({ project, clients, defaultClientId, onSubmi
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="on_hold">On Hold</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="archived">Archived</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -160,7 +159,7 @@ export default function ProjectForm({ project, clients, defaultClientId, onSubmi
                   <SelectContent>
                     {SUPPORTED_CURRENCIES.map((c) => (
                       <SelectItem key={c.code} value={c.code}>
-                        {c.code} — {c.name}
+                        {c.code} — {c.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -187,7 +186,7 @@ export default function ProjectForm({ project, clients, defaultClientId, onSubmi
 
         <FormField
           control={form.control}
-          name="notes"
+          name="description"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Notes</FormLabel>

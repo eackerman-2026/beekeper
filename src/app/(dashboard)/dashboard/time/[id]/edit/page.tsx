@@ -19,7 +19,7 @@ export default function EditTimeEntryPage({ params }: { params: Promise<{ id: st
     params.then(async ({ id }) => {
       const supabase = createClient();
       const [{ data: e }, { data: p }] = await Promise.all([
-        supabase.from("time_entries").select("*").eq("id", id).single(),
+        supabase.from("time_entries").select("*").eq("id", id).returns<TimeEntry[]>().single(),
         supabase
           .from("projects")
           .select("id, name, hourly_rate_cents, rate_currency")

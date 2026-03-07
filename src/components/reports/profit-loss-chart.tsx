@@ -39,7 +39,7 @@ export default function ProfitLossChart({ data }: { data: DataPoint[] }) {
         <XAxis dataKey="month" tick={{ fontSize: 12 }} />
         <YAxis tickFormatter={(v) => formatTick(v * 100)} tick={{ fontSize: 12 }} />
         <Tooltip
-          formatter={(value: number) => [`$${value.toFixed(2)}`, undefined]}
+          formatter={(value) => [`$${(Number(value) || 0).toFixed(2)}`, undefined]}
           labelStyle={{ fontWeight: 600 }}
         />
         <Legend />

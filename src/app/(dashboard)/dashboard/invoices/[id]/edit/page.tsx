@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import InvoiceBuilder from "@/components/forms/invoice-builder";
 import type { Metadata } from "next";
+import type { Invoice, InvoiceLineItem } from "@/types/database.types";
+
+type InvoiceWithLineItems = Invoice & { invoice_line_items: InvoiceLineItem[] };
 
 export const metadata: Metadata = { title: "Edit Invoice" };
 
@@ -18,6 +21,7 @@ export default async function EditInvoicePage({
       .from("invoices")
       .select("*, invoice_line_items(*)")
       .eq("id", id)
+      .returns<InvoiceWithLineItems[]>()
       .single(),
     supabase.from("clients").select("id, name, currency").is("deleted_at", null).order("name"),
     supabase
@@ -33,7 +37,6 @@ export default async function EditInvoicePage({
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Edit Invoice</h1>
       <InvoiceBuilder
-        // @ts-expect-error join typing
         invoice={invoice}
         clients={clients ?? []}
         projects={projects ?? []}

@@ -81,8 +81,9 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
     unit_price: String(fromCents(li.unit_price_cents)),
   })) ?? [{ description: "", quantity: 1, unit_price: "" }];
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const form = useForm<FormValues, unknown, FormValues>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any,
     defaultValues: {
       client_id: invoice?.client_id ?? "",
       project_id: invoice?.project_id ?? "",
@@ -117,6 +118,7 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
       .from("time_entries")
       .select("*")
       .eq("status", "unbilled")
+      .returns<TimeEntry[]>()
       .then(({ data }) => setUnbilledEntries(data ?? []));
   }, [selectedClientId]);
 
@@ -130,11 +132,11 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
   function handleImportTime() {
     const entries = unbilledEntries.filter((e) => selectedEntryIds.includes(e.id));
     entries.forEach((e) => {
-      const hours = (e.duration_minutes ?? 0) / 60;
-      const rate = e.hourly_rate_cents ? fromCents(e.hourly_rate_cents) : 0;
-      const description = e.description ?? `Time entry ${e.entry_date}`;
+      const hours = e.hours_decimal;
+      const rate = e.rate_cents ? fromCents(e.rate_cents) : 0;
+      const description = e.description ?? `Time entry ${e.date}`;
       append({
-        description: `${description} (${e.entry_date})`,
+        description: `${description} (${e.date})`,
         quantity: parseFloat(hours.toFixed(2)),
         unit_price: String(rate),
       });
@@ -183,8 +185,8 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
               <FormItem>
                 <FormLabel>Client</FormLabel>
                 <Select
-                  onValueChange={(v) => { field.onChange(v); handleClientChange(v); }}
-                  defaultValue={field.value}
+                  onValueChange={(v) => { if (v != null) { field.onChange(v); handleClientChange(v); } }}
+                  defaultValue={field.value ?? ""}
                 >
                   <FormControl><SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger></FormControl>
                   <SelectContent>
@@ -240,7 +242,7 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
                   <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                   <SelectContent>
                     {SUPPORTED_CURRENCIES.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>{c.code} — {c.name}</SelectItem>
+                      <SelectItem key={c.code} value={c.code}>{c.code} — {c.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -282,11 +284,9 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
             <div className="flex gap-2">
               {unbilledEntries.length > 0 && (
                 <Dialog open={importOpen} onOpenChange={setImportOpen}>
-                  <DialogTrigger asChild>
-                    <Button type="button" variant="outline" size="sm">
+                  <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}>
                       <Clock className="h-4 w-4 mr-1" />
                       Import Time
-                    </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-lg">
                     <DialogHeader>
@@ -306,8 +306,8 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
                           <div className="text-sm">
                             <p className="font-medium">{e.description ?? "No description"}</p>
                             <p className="text-muted-foreground">
-                              {e.entry_date} · {Math.floor((e.duration_minutes ?? 0) / 60)}h {(e.duration_minutes ?? 0) % 60}m
-                              {e.hourly_rate_cents ? ` · ${formatCurrency(e.hourly_rate_cents, e.currency)}/hr` : ""}
+                              {e.date} · {e.hours_decimal.toFixed(1)}h
+                              {e.rate_cents ? ` · ${formatCurrency(e.rate_cents, e.rate_currency)}/hr` : ""}
                             </p>
                           </div>
                         </label>

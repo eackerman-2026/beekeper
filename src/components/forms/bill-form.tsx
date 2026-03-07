@@ -22,42 +22,37 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SUPPORTED_CURRENCIES, fromCents } from "@/lib/utils/currency";
-import type { Bill, ExpenseCategory, Project } from "@/types/database.types";
+import type { Bill, ExpenseCategory } from "@/types/database.types";
 
 const schema = z.object({
   category_id: z.string().uuid("Select a category"),
   description: z.string().min(1, "Description required"),
-  vendor: z.string().optional(),
-  bill_date: z.string().min(1, "Date required"),
+  vendor_name: z.string().optional(),
+  issue_date: z.string().min(1, "Date required"),
   due_date: z.string().optional(),
   amount: z.string().min(1, "Amount required"),
   currency: z.string().length(3),
-  notes: z.string().optional(),
-  project_id: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 interface BillFormProps {
   bill?: Bill;
-  categories: Pick<ExpenseCategory, "id" | "name" | "is_tax_deductible">[];
-  projects: Pick<Project, "id" | "name">[];
+  categories: Pick<ExpenseCategory, "id" | "name">[];
   onSubmit: (values: Record<string, string>) => void;
 }
 
-export default function BillForm({ bill, categories, projects, onSubmit }: BillFormProps) {
+export default function BillForm({ bill, categories, onSubmit }: BillFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       category_id: bill?.category_id ?? "",
       description: bill?.description ?? "",
-      vendor: bill?.vendor ?? "",
-      bill_date: bill?.bill_date ?? new Date().toISOString().split("T")[0],
+      vendor_name: bill?.vendor_name ?? "",
+      issue_date: bill?.issue_date ?? new Date().toISOString().split("T")[0],
       due_date: bill?.due_date ?? "",
-      amount: bill?.amount_cents ? String(fromCents(bill.amount_cents)) : "",
+      amount: bill?.total_cents ? String(fromCents(bill.total_cents)) : "",
       currency: bill?.currency ?? "USD",
-      notes: bill?.notes ?? "",
-      project_id: bill?.project_id ?? "",
     },
   });
 
@@ -99,7 +94,7 @@ export default function BillForm({ bill, categories, projects, onSubmit }: BillF
                   <SelectContent>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.name}{c.is_tax_deductible ? " ✓" : ""}
+                        {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -110,7 +105,7 @@ export default function BillForm({ bill, categories, projects, onSubmit }: BillF
           />
           <FormField
             control={form.control}
-            name="vendor"
+            name="vendor_name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Vendor (optional)</FormLabel>
@@ -159,7 +154,7 @@ export default function BillForm({ bill, categories, projects, onSubmit }: BillF
           />
           <FormField
             control={form.control}
-            name="bill_date"
+            name="issue_date"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Bill Date</FormLabel>
@@ -180,42 +175,6 @@ export default function BillForm({ bill, categories, projects, onSubmit }: BillF
             )}
           />
         </div>
-
-        {projects.length > 0 && (
-          <FormField
-            control={form.control}
-            name="project_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Link to Project (optional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value ?? ""}>
-                  <FormControl>
-                    <SelectTrigger><SelectValue placeholder="— none —" /></SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="">— none —</SelectItem>
-                    {projects.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
-
-        <FormField
-          control={form.control}
-          name="notes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Notes</FormLabel>
-              <FormControl><Textarea rows={2} {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
         <div className="flex gap-3 pt-2">
           <Button type="submit">{bill ? "Save Changes" : "Add Expense"}</Button>

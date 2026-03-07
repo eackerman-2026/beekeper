@@ -8,32 +8,33 @@ import { toCents } from "@/lib/utils/currency";
 const timeEntrySchema = z.object({
   project_id: z.string().uuid("Select a project"),
   description: z.string().optional(),
-  entry_date: z.string().min(1, "Date is required"),
-  duration_minutes: z.coerce.number().int().positive("Duration must be positive"),
+  date: z.string().min(1, "Date is required"),
+  hours_decimal: z.coerce.number().positive("Hours must be positive"),
   hourly_rate: z.string().optional(),
-  currency: z.string().length(3).default("USD"),
-  status: z.enum(["unbilled", "non_billable"]).default("unbilled"),
+  rate_currency: z.string().length(3).default("USD"),
+  status: z.enum(["unbilled", "non-billable"]).default("unbilled"),
 });
 
 export async function createTimeEntryAction(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = timeEntrySchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const { hourly_rate, currency, ...rest } = parsed.data;
-  const hourly_rate_cents = hourly_rate && hourly_rate !== "" ? toCents(parseFloat(hourly_rate)) : null;
+  const { hourly_rate, rate_currency, ...rest } = parsed.data;
+  const rate_cents = hourly_rate && hourly_rate !== "" ? toCents(parseFloat(hourly_rate)) : null;
 
   const { error } = await supabase.from("time_entries").insert({
     ...rest,
     user_id: user.id,
-    hourly_rate_cents,
-    currency,
+    rate_cents,
+    rate_currency,
+    billable: rest.status !== "non-billable",
   });
 
   if (error) return { error: error.message };
@@ -44,16 +45,16 @@ export async function updateTimeEntryAction(id: string, formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
   const parsed = timeEntrySchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
-  const { hourly_rate, currency, ...rest } = parsed.data;
-  const hourly_rate_cents = hourly_rate && hourly_rate !== "" ? toCents(parseFloat(hourly_rate)) : null;
+  const { hourly_rate, rate_currency, ...rest } = parsed.data;
+  const rate_cents = hourly_rate && hourly_rate !== "" ? toCents(parseFloat(hourly_rate)) : null;
 
   const { error } = await supabase
     .from("time_entries")
-    .update({ ...rest, hourly_rate_cents, currency })
+    .update({ ...rest, rate_cents, rate_currency, billable: rest.status !== "non-billable" })
     .eq("id", id);
 
   if (error) return { error: error.message };

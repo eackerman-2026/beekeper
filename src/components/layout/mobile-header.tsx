@@ -48,11 +48,9 @@ export function MobileHeader({ businessName, userEmail }: MobileHeaderProps) {
         <span className="font-semibold text-sm truncate">{businessName}</span>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon">
+        <SheetTrigger render={<Button variant="ghost" size="icon" />}>
             <Menu className="h-5 w-5" />
             <span className="sr-only">Open menu</span>
-          </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-60 p-0 flex flex-col">
           <div className="flex items-center gap-2 px-4 h-14 border-b">

@@ -81,7 +81,6 @@ export default async function DashboardPage() {
                     {inv.invoice_number}
                   </Link>
                   <span className="text-muted-foreground ml-2">
-                    {/* @ts-expect-error supabase join */}
                     {inv.clients?.name}
                   </span>
                 </div>

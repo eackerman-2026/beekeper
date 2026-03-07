@@ -21,6 +21,12 @@ import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/utils/currency";
 import { Pencil, FileDown } from "lucide-react";
 import type { Metadata } from "next";
+import type { Invoice, Client, InvoiceLineItem } from "@/types/database.types";
+
+type InvoiceWithDetails = Invoice & {
+  clients: Pick<Client, "id" | "name" | "email" | "address"> | null;
+  invoice_line_items: InvoiceLineItem[];
+};
 
 export const metadata: Metadata = { title: "Invoice" };
 
@@ -44,6 +50,7 @@ export default async function InvoiceDetailPage({
     .from("invoices")
     .select("*, clients(id, name, email, address), invoice_line_items(*)")
     .eq("id", id)
+    .returns<InvoiceWithDetails[]>()
     .single();
 
   if (!invoice) notFound();
@@ -53,9 +60,7 @@ export default async function InvoiceDetailPage({
   const canMarkPaid = invoice.status === "sent" || invoice.status === "overdue";
   const canVoid = invoice.status !== "void" && invoice.status !== "paid";
 
-  // @ts-expect-error supabase join
   const client = invoice.clients;
-  // @ts-expect-error supabase join
   const lineItems = invoice.invoice_line_items ?? [];
 
   return (
@@ -74,33 +79,29 @@ export default async function InvoiceDetailPage({
         </div>
         <div className="flex gap-2 flex-wrap justify-end">
           {canEdit && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/dashboard/invoices/${id}/edit`}>
+            <Button variant="outline" size="sm" render={<Link href={`/dashboard/invoices/${id}/edit`} />}>
                 <Pencil className="h-4 w-4 mr-1" />
                 Edit
-              </Link>
             </Button>
           )}
-          <Button variant="outline" size="sm" asChild>
-            <a href={`/dashboard/invoices/${id}/pdf`} target="_blank" rel="noopener noreferrer">
+          <Button variant="outline" size="sm" render={<a href={`/dashboard/invoices/${id}/pdf`} target="_blank" rel="noopener noreferrer" />}>
               <FileDown className="h-4 w-4 mr-1" />
               PDF
-            </a>
           </Button>
           {canSend && (
-            <form action={sendInvoiceAction.bind(null, id)}>
+            <form action={async () => { "use server"; await sendInvoiceAction(id); }}>
               <Button size="sm" type="submit">Mark as Sent</Button>
             </form>
           )}
           {canMarkPaid && (
-            <form action={markInvoicePaidAction.bind(null, id)}>
+            <form action={async () => { "use server"; await markInvoicePaidAction(id); }}>
               <Button size="sm" type="submit" className="bg-green-600 hover:bg-green-700">
                 Mark Paid
               </Button>
             </form>
           )}
           {canVoid && (
-            <form action={voidInvoiceAction.bind(null, id)}>
+            <form action={async () => { "use server"; await voidInvoiceAction(id); }}>
               <Button size="sm" variant="destructive" type="submit">Void</Button>
             </form>
           )}
@@ -174,10 +175,10 @@ export default async function InvoiceDetailPage({
             <span className="text-muted-foreground">Subtotal</span>
             <span>{formatCurrency(invoice.subtotal_cents, invoice.currency)}</span>
           </div>
-          {invoice.tax_cents > 0 && (
+          {invoice.tax_amount_cents > 0 && (
             <div className="flex justify-between">
               <span className="text-muted-foreground">Tax</span>
-              <span>{formatCurrency(invoice.tax_cents, invoice.currency)}</span>
+              <span>{formatCurrency(invoice.tax_amount_cents, invoice.currency)}</span>
             </div>
           )}
           <Separator />

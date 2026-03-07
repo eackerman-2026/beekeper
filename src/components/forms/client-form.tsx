@@ -32,7 +32,7 @@ const schema = z.object({
   email: z.string().email("Invalid email").optional().or(z.literal("")),
   phone: z.string().optional(),
   address: z.string().optional(),
-  currency: z.string().default("USD"),
+  currency: z.string().min(1),
   notes: z.string().optional(),
 });
 

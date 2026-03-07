@@ -39,7 +39,7 @@ export default async function InvoicesPage({
     .select("id, invoice_number, status, total_cents, currency, issue_date, due_date, clients(id, name)")
     .order("issue_date", { ascending: false });
 
-  if (status) query = query.eq("status", status);
+  if (status) query = query.eq("status", status as "draft" | "sent" | "paid" | "overdue" | "void");
   if (client_id) query = query.eq("client_id", client_id);
   if (q) query = query.ilike("invoice_number", `%${q}%`);
 
@@ -49,11 +49,9 @@ export default async function InvoicesPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Invoices</h1>
-        <Button asChild>
-          <Link href="/dashboard/invoices/new">
+        <Button render={<Link href="/dashboard/invoices/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             New Invoice
-          </Link>
         </Button>
       </div>
 
@@ -105,9 +103,7 @@ export default async function InvoicesPage({
                     </Link>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {/* @ts-expect-error join */}
                     <Link href={`/dashboard/clients/${inv.clients?.id}`} className="hover:underline">
-                      {/* @ts-expect-error join */}
                       {inv.clients?.name ?? "—"}
                     </Link>
                   </TableCell>

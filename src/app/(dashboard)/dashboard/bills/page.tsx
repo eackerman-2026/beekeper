@@ -27,18 +27,18 @@ export default async function BillsPage({
 
   let query = supabase
     .from("bills")
-    .select("id, description, vendor, bill_date, due_date, amount_cents, currency, status, expense_categories(name)")
+    .select("id, description, vendor_name, issue_date, due_date, total_cents, currency, status, expense_categories(name)")
     .is("deleted_at", null)
-    .order("bill_date", { ascending: false });
+    .order("issue_date", { ascending: false });
 
-  if (status) query = query.eq("status", status);
+  if (status) query = query.eq("status", status as "paid" | "void" | "unpaid");
   if (q) query = query.ilike("description", `%${q}%`);
 
   const { data: bills } = await query;
 
   const totalUnpaid = (bills ?? [])
     .filter((b) => b.status === "unpaid")
-    .reduce((s, b) => s + b.amount_cents, 0);
+    .reduce((s, b) => s + b.total_cents, 0);
 
   return (
     <div className="space-y-6">
@@ -51,11 +51,9 @@ export default async function BillsPage({
             </p>
           )}
         </div>
-        <Button asChild>
-          <Link href="/dashboard/bills/new">
+        <Button render={<Link href="/dashboard/bills/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             Add Expense
-          </Link>
         </Button>
       </div>
 
@@ -102,12 +100,11 @@ export default async function BillsPage({
                 <TableRow key={bill.id}>
                   <TableCell className="font-medium max-w-xs truncate">{bill.description}</TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {/* @ts-expect-error join */}
                     {bill.expense_categories?.name ?? "—"}
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">{bill.vendor ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{bill.vendor_name ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
-                    {new Date(bill.bill_date).toLocaleDateString()}
+                    {new Date(bill.issue_date).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -118,17 +115,15 @@ export default async function BillsPage({
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {formatCurrency(bill.amount_cents, bill.currency)}
+                    {formatCurrency(bill.total_cents, bill.currency)}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1 justify-end">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" asChild>
-                        <Link href={`/dashboard/bills/${bill.id}/edit`}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" render={<Link href={`/dashboard/bills/${bill.id}/edit`} />}>
                           <Pencil className="h-3.5 w-3.5" />
-                        </Link>
                       </Button>
                       {bill.status === "unpaid" && (
-                        <form action={markBillPaidAction.bind(null, bill.id)}>
+                        <form action={async () => { "use server"; await markBillPaidAction(bill.id); }}>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -140,7 +135,7 @@ export default async function BillsPage({
                           </Button>
                         </form>
                       )}
-                      <form action={deleteBillAction.bind(null, bill.id)}>
+                      <form action={async () => { "use server"; await deleteBillAction(bill.id); }}>
                         <Button
                           variant="ghost"
                           size="icon"

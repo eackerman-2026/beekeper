@@ -19,7 +19,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
     params.then(async ({ id }) => {
       const supabase = createClient();
       const [{ data: p }, { data: c }] = await Promise.all([
-        supabase.from("projects").select("*").eq("id", id).single(),
+        supabase.from("projects").select("*").eq("id", id).returns<Project[]>().single(),
         supabase.from("clients").select("id, name, currency").is("deleted_at", null).order("name"),
       ]);
       if (!p) {

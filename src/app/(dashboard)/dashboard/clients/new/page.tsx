@@ -6,10 +6,10 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "New Client" };
 
 export default function NewClientPage() {
-  async function handleCreate(data: Parameters<typeof createClientAction>[0]) {
+  async function handleCreate(data: Record<string, unknown>) {
     "use server";
     const fd = new FormData();
-    Object.entries(data as Record<string, string>).forEach(([k, v]) => fd.set(k, v ?? ""));
+    Object.entries(data).forEach(([k, v]) => { if (v != null) fd.set(k, String(v)); });
     return createClientAction(fd);
   }
 

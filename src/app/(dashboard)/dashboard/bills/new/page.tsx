@@ -5,24 +5,20 @@ import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import BillForm from "@/components/forms/bill-form";
 import { createBillAction } from "@/lib/actions/bills";
-import type { ExpenseCategory, Project } from "@/types/database.types";
+import type { ExpenseCategory } from "@/types/database.types";
 import { toast } from "sonner";
 
 export default function NewBillPage() {
   const router = useRouter();
-  const [categories, setCategories] = useState<Pick<ExpenseCategory, "id" | "name" | "is_tax_deductible">[]>([]);
-  const [projects, setProjects] = useState<Pick<Project, "id" | "name">[]>([]);
+  const [categories, setCategories] = useState<Pick<ExpenseCategory, "id" | "name">[]>([]);
   const [, startTransition] = useTransition();
 
   useEffect(() => {
     const supabase = createClient();
-    Promise.all([
-      supabase.from("expense_categories").select("id, name, is_tax_deductible").order("name"),
-      supabase.from("projects").select("id, name").eq("status", "active").is("deleted_at", null).order("name"),
-    ]).then(([{ data: cats }, { data: projs }]) => {
-      setCategories(cats ?? []);
-      setProjects(projs ?? []);
-    });
+    supabase.from("expense_categories").select("id, name").order("name")
+      .then(({ data: cats }) => {
+        setCategories(cats ?? []);
+      });
   }, []);
 
   async function handleSubmit(values: Record<string, string>) {
@@ -43,7 +39,7 @@ export default function NewBillPage() {
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-semibold">Add Expense</h1>
-      <BillForm categories={categories} projects={projects} onSubmit={handleSubmit} />
+      <BillForm categories={categories} onSubmit={handleSubmit} />
     </div>
   );
 }

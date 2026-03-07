@@ -22,7 +22,7 @@ export async function createProjectAction(formData: FormData) {
 
   const parsed = projectSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const { error } = await supabase.from("projects").insert({
@@ -53,7 +53,7 @@ export async function updateProjectAction(id: string, formData: FormData) {
 
   const parsed = projectSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: parsed.error.errors[0].message };
+    return { error: parsed.error.issues[0].message };
   }
 
   const { error } = await supabase

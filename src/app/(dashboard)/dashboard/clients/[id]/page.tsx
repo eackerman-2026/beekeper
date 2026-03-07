@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/utils/currency";
+import type { Client } from "@/types/database.types";
 import { Pencil, Archive, RotateCcw, Plus } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -39,6 +40,7 @@ export default async function ClientDetailPage({
     .from("clients")
     .select("*")
     .eq("id", id)
+    .returns<Client[]>()
     .single();
 
   if (!client) notFound();
@@ -73,21 +75,19 @@ export default async function ClientDetailPage({
           </p>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/dashboard/clients/${id}/edit`}>
+          <Button variant="outline" size="sm" render={<Link href={`/dashboard/clients/${id}/edit`} />}>
               <Pencil className="h-4 w-4 mr-1" />
               Edit
-            </Link>
           </Button>
           {isArchived ? (
-            <form action={restoreClientAction.bind(null, id)}>
+            <form action={async () => { "use server"; await restoreClientAction(id); }}>
               <Button variant="outline" size="sm" type="submit">
                 <RotateCcw className="h-4 w-4 mr-1" />
                 Restore
               </Button>
             </form>
           ) : (
-            <form action={archiveClientAction.bind(null, id)}>
+            <form action={async () => { "use server"; await archiveClientAction(id); }}>
               <Button variant="outline" size="sm" type="submit">
                 <Archive className="h-4 w-4 mr-1" />
                 Archive
@@ -126,11 +126,9 @@ export default async function ClientDetailPage({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-medium">Projects</h2>
-          <Button size="sm" asChild>
-            <Link href={`/dashboard/projects/new?client_id=${id}`}>
+          <Button size="sm" render={<Link href={`/dashboard/projects/new?client_id=${id}`} />}>
               <Plus className="h-4 w-4 mr-1" />
               New Project
-            </Link>
           </Button>
         </div>
         <div className="rounded-md border overflow-x-auto">
@@ -177,9 +175,7 @@ export default async function ClientDetailPage({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-medium">Recent Invoices</h2>
-          <Button size="sm" variant="outline" asChild>
-            <Link href={`/dashboard/invoices?client_id=${id}`}>View all</Link>
-          </Button>
+          <Button size="sm" variant="outline" render={<Link href={`/dashboard/invoices?client_id=${id}`} />}>View all</Button>
         </div>
         <div className="rounded-md border overflow-x-auto">
           <Table>

@@ -52,11 +52,9 @@ export default async function ProjectsPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Projects</h1>
-        <Button asChild>
-          <Link href="/dashboard/projects/new">
+        <Button render={<Link href="/dashboard/projects/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             New Project
-          </Link>
         </Button>
       </div>
 
@@ -99,7 +97,6 @@ export default async function ProjectsPage({
                     </Link>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {/* @ts-expect-error supabase join type */}
                     {p.clients?.name ?? "—"}
                   </TableCell>
                   <TableCell>
