@@ -110,7 +110,7 @@ export default function TimeEntryForm({
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select project" />
+                    <SelectValue placeholder="Select project">{(v) => projects.find((p) => p.id === v)?.name ?? "Select project"}</SelectValue>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>

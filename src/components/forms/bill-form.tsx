@@ -89,7 +89,7 @@ export default function BillForm({ bill, categories, onSubmit }: BillFormProps) 
                 <FormLabel>Category</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Select category">{(v) => categories.find((c) => c.id === v)?.name ?? "Select category"}</SelectValue></SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {categories.map((c) => (

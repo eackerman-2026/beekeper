@@ -91,7 +91,7 @@ export default function ProjectForm({ project, clients, defaultClientId, onSubmi
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select client" />
+                    <SelectValue placeholder="Select client">{(v) => clients.find((c) => c.id === v)?.name ?? "Select client"}</SelectValue>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>

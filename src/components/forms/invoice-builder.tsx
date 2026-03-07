@@ -188,7 +188,7 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
                   onValueChange={(v) => { if (v != null) { field.onChange(v); handleClientChange(v); } }}
                   defaultValue={field.value ?? ""}
                 >
-                  <FormControl><SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select client">{(v) => clients.find((c) => c.id === v)?.name ?? "Select client"}</SelectValue></SelectTrigger></FormControl>
                   <SelectContent>
                     {clients.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
@@ -206,7 +206,7 @@ export default function InvoiceBuilder({ invoice, clients, projects = [] }: Invo
               <FormItem>
                 <FormLabel>Project (optional)</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value ?? ""}>
-                  <FormControl><SelectTrigger><SelectValue placeholder="— none —" /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger><SelectValue placeholder="— none —">{(v) => clientProjects.find((p) => p.id === v)?.name ?? "— none —"}</SelectValue></SelectTrigger></FormControl>
                   <SelectContent>
                     <SelectItem value="">— none —</SelectItem>
                     {clientProjects.map((p) => (
