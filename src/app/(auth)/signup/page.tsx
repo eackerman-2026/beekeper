@@ -30,6 +30,8 @@ export default function SignupPage() {
       const result = await signup(formData);
       if (result?.error) {
         toast.error(result.error);
+      } else if (result?.success) {
+        toast.success(result.success);
       }
     });
   }
