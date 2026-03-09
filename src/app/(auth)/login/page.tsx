@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
+import { Hexagon } from "lucide-react";
 
 export default function LoginPage() {
   const [isPending, startTransition] = useTransition();
@@ -32,9 +33,14 @@ export default function LoginPage() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Sign in</CardTitle>
+    <Card className="shadow-lg">
+      <CardHeader className="text-center">
+        <div className="flex justify-center mb-2">
+          <div className="flex items-center justify-center size-10 rounded-xl bg-primary">
+            <Hexagon className="h-5 w-5 text-primary-foreground" />
+          </div>
+        </div>
+        <CardTitle className="text-2xl font-bold">Sign in</CardTitle>
         <CardDescription>Enter your email to access your account.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>

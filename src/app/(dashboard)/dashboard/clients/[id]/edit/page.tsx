@@ -48,7 +48,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Client</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Edit Client</h1>
       <ClientForm client={client} onSubmit={handleSubmit as Parameters<typeof ClientForm>[0]["onSubmit"]} />
     </div>
   );

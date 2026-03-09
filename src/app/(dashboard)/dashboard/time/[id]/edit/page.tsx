@@ -57,7 +57,7 @@ export default function EditTimeEntryPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Time Entry</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Edit Time Entry</h1>
       <TimeEntryForm entry={entry} projects={projects} onSubmit={handleSubmit} />
     </div>
   );

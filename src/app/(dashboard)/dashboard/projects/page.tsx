@@ -51,7 +51,7 @@ export default async function ProjectsPage({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Projects</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
         <Button render={<Link href="/dashboard/projects/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             New Project

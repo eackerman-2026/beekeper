@@ -49,7 +49,7 @@ export default function EditBillPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Expense</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Edit Expense</h1>
       <BillForm bill={bill} categories={categories} onSubmit={handleSubmit} />
     </div>
   );

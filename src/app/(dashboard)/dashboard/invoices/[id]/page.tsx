@@ -68,7 +68,7 @@ export default async function InvoiceDetailPage({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{invoice.invoice_number}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{invoice.invoice_number}</h1>
             <Badge variant={statusVariant[invoice.status] ?? "outline"} className="capitalize">
               {invoice.status}
             </Badge>
@@ -109,22 +109,24 @@ export default async function InvoiceDetailPage({
       </div>
 
       {/* Dates */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+      <Card>
+        <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm pt-6">
         <div>
-          <p className="text-muted-foreground">Issue Date</p>
-          <p className="font-medium">{new Date(invoice.issue_date).toLocaleDateString()}</p>
+          <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Issue Date</p>
+          <p className="font-semibold">{new Date(invoice.issue_date).toLocaleDateString()}</p>
         </div>
         {invoice.due_date && (
           <div>
-            <p className="text-muted-foreground">Due Date</p>
-            <p className="font-medium">{new Date(invoice.due_date).toLocaleDateString()}</p>
+            <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Due Date</p>
+            <p className="font-semibold">{new Date(invoice.due_date).toLocaleDateString()}</p>
           </div>
         )}
         <div>
-          <p className="text-muted-foreground">Currency</p>
-          <p className="font-medium">{invoice.currency}</p>
+          <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Currency</p>
+          <p className="font-semibold">{invoice.currency}</p>
         </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Bill to */}
       {client && (
@@ -172,12 +174,12 @@ export default async function InvoiceDetailPage({
       <div className="flex justify-end">
         <div className="w-64 space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Subtotal</span>
+            <span className="text-primary/70 font-medium">Subtotal</span>
             <span>{formatCurrency(invoice.subtotal_cents, invoice.currency)}</span>
           </div>
           {invoice.tax_amount_cents > 0 && (
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Tax</span>
+              <span className="text-primary/70 font-medium">Tax</span>
               <span>{formatCurrency(invoice.tax_amount_cents, invoice.currency)}</span>
             </div>
           )}

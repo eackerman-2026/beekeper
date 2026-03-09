@@ -38,7 +38,7 @@ export default function NewBillPage() {
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Add Expense</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Add Expense</h1>
       <BillForm categories={categories} onSubmit={handleSubmit} />
     </div>
   );

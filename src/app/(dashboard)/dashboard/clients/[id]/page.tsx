@@ -67,7 +67,7 @@ export default async function ClientDetailPage({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{client.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{client.name}</h1>
             {isArchived && <Badge variant="secondary">Archived</Badge>}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
@@ -104,19 +104,19 @@ export default async function ClientDetailPage({
         </CardHeader>
         <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
           <div>
-            <p className="text-muted-foreground">Currency</p>
-            <p className="font-medium">{client.currency}</p>
+            <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Currency</p>
+            <p className="font-semibold">{client.currency}</p>
           </div>
           {client.address && (
             <div className="col-span-2">
-              <p className="text-muted-foreground">Address</p>
-              <p className="font-medium whitespace-pre-wrap">{client.address}</p>
+              <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Address</p>
+              <p className="font-semibold whitespace-pre-wrap">{client.address}</p>
             </div>
           )}
           {client.notes && (
             <div className="col-span-3">
-              <p className="text-muted-foreground">Notes</p>
-              <p className="font-medium whitespace-pre-wrap">{client.notes}</p>
+              <p className="text-primary/70 font-medium text-xs uppercase tracking-wide mb-1">Notes</p>
+              <p className="font-semibold whitespace-pre-wrap">{client.notes}</p>
             </div>
           )}
         </CardContent>
@@ -125,7 +125,7 @@ export default async function ClientDetailPage({
       {/* Projects */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-medium">Projects</h2>
+          <h2 className="text-lg font-semibold">Projects</h2>
           <Button size="sm" render={<Link href={`/dashboard/projects/new?client_id=${id}`} />}>
               <Plus className="h-4 w-4 mr-1" />
               New Project
@@ -174,7 +174,7 @@ export default async function ClientDetailPage({
       {/* Recent invoices */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-medium">Recent Invoices</h2>
+          <h2 className="text-lg font-semibold">Recent Invoices</h2>
           <Button size="sm" variant="outline" render={<Link href={`/dashboard/invoices?client_id=${id}`} />}>View all</Button>
         </div>
         <div className="rounded-md border overflow-x-auto">

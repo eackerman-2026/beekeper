@@ -70,7 +70,7 @@ export default async function ProjectDetailPage({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{project.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{project.name}</h1>
             {isArchived && <Badge variant="secondary">Archived</Badge>}
             <Badge variant="outline" className="capitalize">{project.status.replace("_", " ")}</Badge>
           </div>
@@ -96,30 +96,33 @@ export default async function ProjectDetailPage({
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-primary rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Hourly Rate</p>
-            <p className="text-2xl font-semibold mt-1">
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Hourly Rate</p>
+            <p className="text-2xl font-bold mt-1">
               {project.hourly_rate_cents
                 ? formatCurrency(project.hourly_rate_cents, project.rate_currency)
                 : "—"}
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-4 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Budget</p>
-            <p className="text-2xl font-semibold mt-1">
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Budget</p>
+            <p className="text-2xl font-bold mt-1">
               {project.budget_cents
                 ? formatCurrency(project.budget_cents, project.rate_currency)
                 : "—"}
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-2 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Logged Time</p>
-            <p className="text-2xl font-semibold mt-1">
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Logged Time</p>
+            <p className="text-2xl font-bold mt-1">
               {totalHours.toFixed(1)}h
             </p>
           </CardContent>
@@ -136,7 +139,7 @@ export default async function ProjectDetailPage({
       {/* Recent time entries */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-medium">Recent Time Entries</h2>
+          <h2 className="text-lg font-semibold">Recent Time Entries</h2>
           <Button size="sm" render={<Link href={`/dashboard/time/new?project_id=${id}`} />}>
               <Plus className="h-4 w-4 mr-1" />
               Log Time
@@ -183,7 +186,7 @@ export default async function ProjectDetailPage({
       {/* Invoices */}
       {invoices && invoices.length > 0 && (
         <div>
-          <h2 className="text-lg font-medium mb-3">Invoices</h2>
+          <h2 className="text-lg font-semibold mb-3">Invoices</h2>
           <div className="rounded-md border overflow-x-auto">
             <Table>
               <TableHeader>

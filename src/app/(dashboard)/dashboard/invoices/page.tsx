@@ -48,7 +48,7 @@ export default async function InvoicesPage({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Invoices</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
         <Button render={<Link href="/dashboard/invoices/new" />}>
             <Plus className="h-4 w-4 mr-1" />
             New Invoice

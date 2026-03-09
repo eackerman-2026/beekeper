@@ -43,7 +43,7 @@ function NewTimeEntryInner() {
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Log Time</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Log Time</h1>
       <TimeEntryForm projects={projects} defaultProjectId={defaultProjectId} onSubmit={handleSubmit} />
     </div>
   );

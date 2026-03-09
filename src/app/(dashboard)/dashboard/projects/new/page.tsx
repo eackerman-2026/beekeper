@@ -42,7 +42,7 @@ function NewProjectInner() {
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">New Project</h1>
+      <h1 className="text-2xl font-bold tracking-tight">New Project</h1>
       <ProjectForm clients={clients} defaultClientId={defaultClientId} onSubmit={handleSubmit} />
     </div>
   );

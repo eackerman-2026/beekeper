@@ -102,7 +102,7 @@ export default async function TaxPage() {
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-semibold">Tax Estimates</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Tax Estimates</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Estimated quarterly tax obligations based on paid invoices and deductible expenses in {currentYear}.
           Uses a {displayRate}% effective rate — adjust in{" "}
@@ -115,28 +115,32 @@ export default async function TaxPage() {
 
       {/* YTD Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-4 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">YTD Revenue</p>
-            <p className="text-xl font-semibold mt-1">{formatCurrency(ytdRevenue, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">YTD Revenue</p>
+            <p className="text-xl font-bold mt-1">{formatCurrency(ytdRevenue, "USD")}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-2 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">YTD Deductions</p>
-            <p className="text-xl font-semibold mt-1">{formatCurrency(ytdDeductions, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">YTD Deductions</p>
+            <p className="text-xl font-bold mt-1">{formatCurrency(ytdDeductions, "USD")}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-primary rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Net Income</p>
-            <p className="text-xl font-semibold mt-1">{formatCurrency(ytdNet, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Net Income</p>
+            <p className="text-xl font-bold mt-1">{formatCurrency(ytdNet, "USD")}</p>
           </CardContent>
         </Card>
-        <Card className="border-primary/50">
+        <Card className="relative overflow-hidden border-primary/50">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-1 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Est. Tax Owed</p>
-            <p className="text-xl font-semibold mt-1 text-primary">{formatCurrency(ytdTax, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Est. Tax Owed</p>
+            <p className="text-xl font-bold mt-1 text-primary">{formatCurrency(ytdTax, "USD")}</p>
           </CardContent>
         </Card>
       </div>

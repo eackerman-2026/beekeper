@@ -15,7 +15,7 @@ export default function NewClientPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-semibold mb-6">New Client</h1>
+      <h1 className="text-2xl font-bold tracking-tight mb-6">New Client</h1>
       <Card>
         <CardHeader>
           <CardTitle>Client details</CardTitle>

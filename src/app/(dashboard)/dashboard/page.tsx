@@ -1,7 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils/currency";
 import Link from "next/link";
+import { Users, FolderKanban, FileText, Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -31,26 +33,38 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-primary rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Active Clients</p>
-            <p className="text-3xl font-semibold mt-1">{clientCount ?? 0}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">Active Clients</p>
+              <Users className="h-4 w-4 text-primary/60" />
+            </div>
+            <p className="text-3xl font-bold mt-1">{clientCount ?? 0}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-4 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Active Projects</p>
-            <p className="text-3xl font-semibold mt-1">{projectCount ?? 0}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">Active Projects</p>
+              <FolderKanban className="h-4 w-4 text-chart-4/60" />
+            </div>
+            <p className="text-3xl font-bold mt-1">{projectCount ?? 0}</p>
           </CardContent>
         </Card>
-        <Card className="col-span-2">
+        <Card className="col-span-2 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-2 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Outstanding AR</p>
-            <p className="text-3xl font-semibold mt-1">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">Outstanding AR</p>
+              <FileText className="h-4 w-4 text-chart-2/60" />
+            </div>
+            <p className="text-3xl font-bold mt-1">
               {outstanding > 0
                 ? formatCurrency(outstanding, primaryCurrency)
                 : <span className="text-muted-foreground">—</span>}
@@ -67,36 +81,40 @@ export default async function DashboardPage() {
       {/* Recent invoices */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-medium text-lg">Recent Invoices</h2>
-          <Link href="/dashboard/invoices" className="text-sm text-muted-foreground hover:underline">
+          <h2 className="font-semibold text-lg">Recent Invoices</h2>
+          <Link href="/dashboard/invoices" className="text-sm text-primary/80 hover:text-primary hover:underline transition-colors">
             View all →
           </Link>
         </div>
-        <div className="rounded-md border divide-y">
+        <Card>
+          <CardContent className="p-0 divide-y">
           {recentInvoices && recentInvoices.length > 0 ? (
             recentInvoices.map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                <div>
+              <div key={inv.id} className="flex items-center justify-between px-4 py-3 text-sm hover:bg-accent/50 transition-colors">
+                <div className="flex items-center gap-3">
                   <Link href={`/dashboard/invoices/${inv.id}`} className="font-medium hover:underline">
                     {inv.invoice_number}
                   </Link>
-                  <span className="text-muted-foreground ml-2">
+                  <span className="text-muted-foreground">
                     {inv.clients?.name}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="capitalize text-muted-foreground">{inv.status}</span>
-                  <span className="font-medium">{formatCurrency(inv.total_cents, inv.currency)}</span>
+                  <Badge variant={inv.status === "overdue" ? "destructive" : inv.status === "paid" ? "secondary" : "outline"} className="capitalize">
+                    {inv.status}
+                  </Badge>
+                  <span className="font-semibold tabular-nums">{formatCurrency(inv.total_cents, inv.currency)}</span>
                 </div>
               </div>
             ))
           ) : (
             <div className="px-4 py-8 text-center text-muted-foreground text-sm">
               No invoices yet.{" "}
-              <Link href="/dashboard/invoices/new" className="underline">Create your first invoice →</Link>
+              <Link href="/dashboard/invoices/new" className="text-primary underline">Create your first invoice →</Link>
             </div>
           )}
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Quick links */}
@@ -110,8 +128,9 @@ export default async function DashboardPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-md border px-4 py-3 text-sm font-medium text-center hover:bg-muted transition-colors"
+            className="group rounded-xl border border-border/80 bg-card px-4 py-3 text-sm font-medium text-center hover:bg-accent hover:border-primary/30 hover:shadow-sm transition-all duration-150 flex items-center justify-center gap-2"
           >
+            <Plus className="h-3.5 w-3.5 text-primary/70 group-hover:text-primary transition-colors" />
             {item.label}
           </Link>
         ))}

@@ -102,26 +102,29 @@ export default async function ReportsPage() {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      <h1 className="text-2xl font-semibold">Reports</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-4">
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-4 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Revenue (12 mo)</p>
-            <p className="text-2xl font-semibold mt-1">{formatCurrency(totalRevenue, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Revenue (12 mo)</p>
+            <p className="text-2xl font-bold mt-1">{formatCurrency(totalRevenue, "USD")}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-chart-2 rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Expenses (12 mo)</p>
-            <p className="text-2xl font-semibold mt-1">{formatCurrency(totalExpenses, "USD")}</p>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Expenses (12 mo)</p>
+            <p className="text-2xl font-bold mt-1">{formatCurrency(totalExpenses, "USD")}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-primary rounded-l-xl" />
           <CardContent className="pt-6">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Net Profit (12 mo)</p>
-            <p className={`text-2xl font-semibold mt-1 ${netProfit < 0 ? "text-destructive" : ""}`}>
+            <p className="text-xs text-primary/70 uppercase tracking-wide font-semibold">Net Profit (12 mo)</p>
+            <p className={`text-2xl font-bold mt-1 ${netProfit < 0 ? "text-destructive" : ""}`}>
               {formatCurrency(netProfit, "USD")}
             </p>
           </CardContent>

@@ -52,7 +52,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Project</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Edit Project</h1>
       <ProjectForm project={project} clients={clients} onSubmit={handleSubmit} />
     </div>
   );

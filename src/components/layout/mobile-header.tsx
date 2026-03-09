@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { signout } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -42,22 +41,26 @@ export function MobileHeader({ businessName, userEmail }: MobileHeaderProps) {
   const pathname = usePathname();
 
   return (
-    <header className="md:hidden flex items-center justify-between h-14 border-b px-4 bg-background">
-      <div className="flex items-center gap-2">
-        <Hexagon className="h-5 w-5 text-primary" />
-        <span className="font-semibold text-sm truncate">{businessName}</span>
+    <header className="md:hidden flex items-center justify-between h-14 border-b border-sidebar-border px-4 bg-sidebar text-sidebar-foreground">
+      <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-center size-7 rounded-lg bg-sidebar-primary">
+          <Hexagon className="h-3.5 w-3.5 text-sidebar-primary-foreground" />
+        </div>
+        <span className="font-semibold text-sm truncate text-sidebar-foreground">{businessName}</span>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button variant="ghost" size="icon" />}>
+        <SheetTrigger render={<Button variant="ghost" size="icon" className="text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent" />}>
             <Menu className="h-5 w-5" />
             <span className="sr-only">Open menu</span>
         </SheetTrigger>
-        <SheetContent side="left" className="w-60 p-0 flex flex-col">
-          <div className="flex items-center gap-2 px-4 h-14 border-b">
-            <Hexagon className="h-6 w-6 text-primary" />
-            <span className="font-semibold truncate text-sm">{businessName}</span>
+        <SheetContent side="left" className="w-60 p-0 flex flex-col bg-sidebar text-sidebar-foreground border-sidebar-border">
+          <div className="flex items-center gap-2.5 px-4 h-14 border-b border-sidebar-border">
+            <div className="flex items-center justify-center size-8 rounded-lg bg-sidebar-primary">
+              <Hexagon className="h-4.5 w-4.5 text-sidebar-primary-foreground" />
+            </div>
+            <span className="font-semibold truncate text-sm text-sidebar-foreground">{businessName}</span>
           </div>
-          <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+          <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-0.5">
             {navItems.map(({ href, label, icon: Icon }) => {
               const active =
                 href === "/dashboard"
@@ -69,10 +72,10 @@ export function MobileHeader({ businessName, userEmail }: MobileHeaderProps) {
                   href={href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -81,16 +84,16 @@ export function MobileHeader({ businessName, userEmail }: MobileHeaderProps) {
               );
             })}
           </nav>
-          <Separator />
-          <div className="px-2 py-4 space-y-1">
+          <div className="border-t border-sidebar-border" />
+          <div className="px-2 py-4 space-y-0.5">
             <Link
               href="/dashboard/settings"
               onClick={() => setOpen(false)}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                 pathname.startsWith("/dashboard/settings")
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >
               <Settings className="h-4 w-4 shrink-0" />
@@ -101,13 +104,13 @@ export function MobileHeader({ businessName, userEmail }: MobileHeaderProps) {
                 type="submit"
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start gap-3 text-muted-foreground px-3"
+                className="w-full justify-start gap-3 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent px-3"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
                 Sign out
               </Button>
             </form>
-            <p className="px-3 pt-1 text-xs text-muted-foreground truncate">{userEmail}</p>
+            <p className="px-3 pt-1 text-xs text-sidebar-foreground/50 truncate">{userEmail}</p>
           </div>
         </SheetContent>
       </Sheet>

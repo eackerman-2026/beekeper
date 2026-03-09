@@ -35,7 +35,7 @@ export default async function EditInvoicePage({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Invoice</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Edit Invoice</h1>
       <InvoiceBuilder
         invoice={invoice}
         clients={clients ?? []}
